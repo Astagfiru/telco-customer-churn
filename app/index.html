@@ -13,12 +13,16 @@ body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-
 .badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:monospace;font-size:11px}
 .pill{padding:3px 8px;border-radius:4px;border:1px solid var(--b);background:#09111e}
 .pill.ok{color:var(--gn);border-color:#00e67644}
-.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{background:#111c30;color:var(--tx);border:1px solid #2a3b57;border-radius:5px;padding:5px 9px;font-family:monospace;font-size:11px;cursor:pointer;transition:.15s}
 button:hover{border-color:var(--cy);color:var(--cy)}
-.grid{display:grid;grid-template-columns:340px 1fr;gap:8px;flex:1}
-@media(max-width:960px){.grid{grid-template-columns:1fr}}
+button.demo-on{background:#00e67622;border-color:var(--gn);color:var(--gn);font-weight:700}
+button.mini{padding:2px 7px;font-size:10px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:8px;flex:1}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
 h2{font-family:monospace;font-size:11px;color:var(--cy);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
+.h-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.h-row h2{margin-bottom:0}
 .ctrl{display:flex;flex-direction:column;gap:7px}
 .row{display:flex;flex-direction:column;gap:3px}
 .row label{display:flex;justify-content:space-between;color:var(--mt);font-size:11px}
@@ -35,13 +39,13 @@ select{background:#09111e;color:var(--tx);border:1px solid var(--b);border-radiu
 .seg-stay{background:linear-gradient(90deg,#00b248,var(--gn));transition:width .2s}
 .seg-churn{background:linear-gradient(90deg,var(--am),var(--rd));transition:width .2s}
 .thr-mark{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff}
-.viz-row{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;align-items:stretch}
-@media(max-width:1100px){.viz-row{grid-template-columns:1fr}}
+.viz-row{display:grid;grid-template-columns:1.35fr .65fr;gap:10px;align-items:stretch}
+@media(max-width:1180px){.viz-row{grid-template-columns:1fr}}
 canvas{width:100%;background:#050911;border:1px solid var(--b);border-radius:6px;display:block}
-#hud{height:210px;margin-bottom:6px}#route{height:82px}
-.shap-list{display:flex;flex-direction:column;gap:6px}
-.s-item{display:grid;grid-template-columns:1fr 86px 46px;align-items:center;gap:6px;font-size:11px}
-.s-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mt)}
+#hud{height:380px;margin-bottom:6px;cursor:grab}#hud:active{cursor:grabbing}#route{height:115px}
+.shap-list{display:flex;flex-direction:column;gap:7px}
+.s-item{display:grid;grid-template-columns:1fr 78px 46px;align-items:center;gap:6px;font-size:11px}
+.s-lbl{white-space:normal;overflow:visible;line-height:1.25;color:var(--mt)}
 .s-bar-bg{height:8px;background:#09111e;border-radius:3px;overflow:hidden}
 .s-bar{height:100%;border-radius:3px;transition:width .2s}
 .advice{background:#09111e;border-left:3px solid var(--cy);padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.4}
@@ -87,7 +91,10 @@ canvas{width:100%;background:#050911;border:1px solid var(--b);border-radius:6px
       <div class="seg"><div class="seg-stay" id="bar-stay" style="width:50%"></div><div class="seg-churn" id="bar-churn" style="width:50%"></div><div class="thr-mark" id="thr-mark" title="Порог ROI"></div></div>
     </div>
     <div class="viz-row">
-      <div><h2>ПРОСТРАНСТВО ПРИЗНАКОВ И ПОРОГ РЕШЕНИЯ</h2><canvas id="hud"></canvas><canvas id="route"></canvas></div>
+      <div>
+        <div class="h-row"><h2>ПРОСТРАНСТВО ПРИЗНАКОВ И ПОРОГ РЕШЕНИЯ</h2><button class="mini" id="reset-cam">[СБРОС КАМЕРЫ]</button></div>
+        <canvas id="hud"></canvas><canvas id="route"></canvas>
+      </div>
       <div><h2>SHAP-ВКЛАД ПРИЗНАКОВ</h2><div class="shap-list" id="shap-list"></div></div>
     </div>
     <div class="advice" id="advice">Ожидание телеметрии...</div>
@@ -102,10 +109,24 @@ canvas{width:100%;background:#050911;border:1px solid var(--b);border-radius:6px
 const TOGGLES=[["PaperlessBilling","Эл. счёт"],["SeniorCitizen","Пожилой"],["Partner","Партнёр"],["Dependents","Иждивенцы"],["PhoneService","Телефон"],["MultipleLines","Мультилинии"],["OnlineSecurity","Безопасность"],["OnlineBackup","Бэкап"],["DeviceProtection","Защита устр."],["TechSupport","Техподдержка"],["StreamingTV","ТВ-стриминг"],["StreamingMovies","Кино"]];
 const RU_VAL={"Month-to-month":"Помесячный","Two year":"2 года","One year":"1 год","Fiber optic":"Оптоволокно","Electronic check":"Электронный чек","Mailed check":"Бумажный чек","Bank transfer (automatic)":"Автоплатёж (банк)","Credit card (automatic)":"Автоплатёж (карта)","No internet service":"Нет интернета","No phone service":"Нет телефона","No":"Нет","Yes":"Да"};
 const trLbl=s=>{let r=s;Object.entries(RU_VAL).forEach(([k,v])=>{r=r.replace(new RegExp(`:\\s*${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`),`: ${v}`);});return r;};
+const PRESET_LIST=[
+  ["[01] ОСТАЁТСЯ (3%)",{gender:"Female",SeniorCitizen:0,Partner:"Yes",Dependents:"Yes",tenure:66,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"Yes",DeviceProtection:"Yes",TechSupport:"Yes",StreamingTV:"No",StreamingMovies:"No",Contract:"Two year",PaperlessBilling:"No",PaymentMethod:"Bank transfer (automatic)",MonthlyCharges:65.0,TotalCharges:4290}],
+  ["[02] НИЗКИЙ РИСК (14%)",{gender:"Male",SeniorCitizen:0,Partner:"Yes",Dependents:"No",tenure:36,PhoneService:"Yes",MultipleLines:"No",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"Yes",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"One year",PaperlessBilling:"No",PaymentMethod:"Credit card (automatic)",MonthlyCharges:55.0,TotalCharges:1980}],
+  ["[03] ПОГРАНИЧНЫЙ (28%)",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:28,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"Fiber optic",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"One year",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:78.0,TotalCharges:2184}],
+  ["[04] ВЫСОКИЙ РИСК (58%)",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:10,PhoneService:"Yes",MultipleLines:"No",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"No",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:82.0,TotalCharges:820}],
+  ["[05] КРИТИЧЕСКИЙ (84%)",{gender:"Female",SeniorCitizen:1,Partner:"No",Dependents:"No",tenure:1,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"Yes",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Electronic check",MonthlyCharges:102.0,TotalCharges:102}]
+];
 const tgBox=document.getElementById("toggles");
 TOGGLES.forEach(([k,l])=>{const lb=document.createElement("label");lb.className="chk";lb.innerHTML=`<input type="checkbox" id="${k}"><span>${l}</span>`;tgBox.appendChild(lb);});
 const g=id=>document.getElementById(id);
-let timer=null,pulseRaf=null,state={prob:0.5,thr:0.2,drivers:[],presets:{},pulse:1};
+let timer=null,pulseRaf=null,demoTimer=null,demoIdx=0,demoBtn=null;
+const cam={yaw:-0.68,pitch:0.46,dragging:false,lx:0,ly:0};
+const state={prob:0.5,thr:0.2,drivers:[],pulse:1};
+const setupCanvas=(cv)=>{
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};
+};
 const payload=()=>({
   gender:"Male",SeniorCitizen:g("SeniorCitizen").checked?1:0,
   Partner:g("Partner").checked?"Yes":"No",Dependents:g("Dependents").checked?"Yes":"No",
@@ -123,48 +144,59 @@ function syncLabels(){
   g("v-tc").textContent=`$${(+g("TotalCharges").value).toFixed(0)}`;
 }
 function drawIso(){
-  const cv=g("hud"),ctx=cv.getContext("2d"),w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;
+  const{ctx,w,h}=setupCanvas(g("hud"));
   ctx.clearRect(0,0,w,h);
-  const ox=w*0.5,oy=h*0.76,sx=Math.min(w*0.33,135),sy=sx*0.48,sz=h*0.5;
-  const iso=(x,y,z)=>[ox+(x-y)*sx,oy-(x+y)*sy*0.5-z*sz];
-  ctx.strokeStyle="#162844";ctx.lineWidth=1;
-  for(let i=0;i<=4;i++){const t=i/4;
-    let a=iso(t,0,0),b=iso(t,1,0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-    a=iso(0,t,0);b=iso(1,t,0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-  }
-  const ax=[["X: Стаж",iso(1,0,0)],["Y: Платёж",iso(0,1,0)],["Z: Услуги",iso(0,0,1)]],o=iso(0,0,0);
-  ax.forEach(([lbl,p])=>{ctx.strokeStyle="#334155";ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.fillStyle="#94a3b8";ctx.font="10px monospace";ctx.fillText(lbl,p[0]+4,p[1]-2);});
-  const bx=0.25+state.thr*0.35,p1=iso(bx,0,0),p2=iso(bx,1,0),p3=iso(bx,1,1),p4=iso(bx,0,1);
-  ctx.fillStyle="rgba(255,61,87,0.12)";ctx.strokeStyle="#ff3d5788";ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle="#ff8a80";ctx.font="10px monospace";ctx.fillText(`Порог = ${state.thr.toFixed(2)}`,p4[0]+4,p4[1]+10);
+  const sc=Math.min(w,h)*0.45,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const proj=(x,y,z)=>{
+    const dx=x-0.5,dy=y-0.5,dz=z-0.5;
+    const x1=dx*cy-dy*sy,y1=dx*sy+dy*cy;
+    const y2=dz*cp-y1*sp,z2=dz*sp+y1*cp;
+    const k=2.7/(2.7-z2*0.7);
+    return[w*0.5+x1*sc*1.35*k,h*0.52-y2*sc*1.2*k];
+  };
+  const line=(a,b,col,lw=1,dash=[])=>{ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();};
+  // Cube wireframe + floor grid
+  for(let i=0;i<=4;i++){const t=i/4;line(proj(t,0,0),proj(t,1,0),"#162844");line(proj(0,t,0),proj(1,t,0),"#162844");}
+  [[[0,0,1],[1,0,1]],[[1,0,1],[1,1,1]],[[1,1,1],[0,1,1]],[[0,1,1],[0,0,1]],[[1,0,0],[1,0,1]],[[1,1,0],[1,1,1]],[[0,1,0],[0,1,1]]].forEach(([a,b])=>line(proj(...a),proj(...b),"#1b3152"));
+  // Axes
+  const o=proj(0,0,0);
+  [[proj(1.06,0,0),"X: Стаж (мес.)"],[proj(0,1.06,0),"Y: Платёж ($)"],[proj(0,0,1.08),"Z: Услуги"]].forEach(([p,lbl])=>{
+    line(o,p,"#475569",1.8);ctx.fillStyle="#cbd5e1";ctx.font="bold 12px monospace";ctx.fillText(lbl,p[0]+5,p[1]+3);
+  });
+  // Decision boundary plane
+  const bx=0.22+state.thr*0.42,p1=proj(bx,0,0),p2=proj(bx,1,0),p3=proj(bx,1,1),p4=proj(bx,0,1);
+  ctx.fillStyle="rgba(255,61,87,0.14)";ctx.strokeStyle="#ff3d57aa";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ff8a80";ctx.font="bold 12px monospace";ctx.fillText(`Порог = ${state.thr.toFixed(2)}`,p4[0]+6,p4[1]-4);
+  // Customer point + crosshairs
   const xn=Math.min(1,Math.max(0,+g("tenure").value/72)),yn=Math.min(1,Math.max(0,(+g("MonthlyCharges").value-18)/102));
   const zn=TOGGLES.slice(4).filter(([k])=>g(k).checked).length/8;
-  const pt=iso(xn,yn,zn),base=iso(xn,yn,0),axX=iso(xn,0,0),axY=iso(0,yn,0);
-  ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle="#00f0ff88";
-  [[pt,base],[base,axX],[base,axY]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
-  ctx.restore();
+  const pt=proj(xn,yn,zn),base=proj(xn,yn,0),axX=proj(xn,0,0),axY=proj(0,yn,0);
+  [[pt,base],[base,axX],[base,axY]].forEach(([a,b])=>line(a,b,"#00f0ff99",1.3,[4,4]));
   const col=state.prob>=state.thr?"#ff3d57":"#00f0ff";
-  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pt[0]-9,pt[1]);ctx.lineTo(pt[0]+9,pt[1]);ctx.moveTo(pt[0],pt[1]-9);ctx.lineTo(pt[0],pt[1]+9);ctx.stroke();
-  ctx.fillStyle=col;ctx.beginPath();ctx.arc(pt[0],pt[1],4.5,0,6.28);ctx.fill();
-  ctx.fillStyle="#00f0ff";ctx.font="bold 10px monospace";ctx.fillText("STAY",iso(0.88,0.12,0.05)[0],iso(0.88,0.12,0.05)[1]);
-  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",iso(0.1,0.88,0.05)[0],iso(0.1,0.88,0.05)[1]);
+  line([pt[0]-12,pt[1]],[pt[0]+12,pt[1]],col,2);line([pt[0],pt[1]-12],[pt[0],pt[1]+12],col,2);
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(pt[0],pt[1],5.5,0,6.28);ctx.fill();
+  ctx.fillStyle="#e2e8f0";ctx.font="bold 11px monospace";ctx.fillText(`(${g("tenure").value}м, $${(+g("MonthlyCharges").value).toFixed(0)}, ${Math.round(zn*8)} усл.)`,pt[0]+10,pt[1]-8);
+  const stP=proj(0.88,0.12,0.06),chP=proj(0.1,0.88,0.06);
+  ctx.font="bold 13px monospace";ctx.fillStyle="#00e676";ctx.fillText("STAY",stP[0],stP[1]);
+  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",chP[0],chP[1]);
 }
 function drawRoute(){
-  const cv=g("route"),ctx=cv.getContext("2d"),w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;
+  const{ctx,w,h}=setupCanvas(g("route"));
   ctx.clearRect(0,0,w,h);
-  const top3=state.drivers.slice(0,3),mX=w*0.52,outY=state.prob>=state.thr?h*0.72:h*0.28;
+  const top3=state.drivers.slice(0,3),lblW=218,mX=Math.max(lblW+65,w*0.64),outX=w-78,outY=state.prob>=state.thr?h*0.72:h*0.28;
   top3.forEach((d,i)=>{
-    const y=18+i*22,col=d.shap>0?"#ff3d57":"#00f0ff";
-    ctx.strokeStyle=col+"66";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(118,y);ctx.lineTo(mX,h*0.5);ctx.lineTo(w-78,outY);ctx.stroke();
-    const px=state.pulse<0.5?118+(mX-118)*(state.pulse*2):mX+(w-78-mX)*((state.pulse-0.5)*2);
+    const y=24+i*33,col=d.shap>0?"#ff3d57":"#00f0ff";
+    ctx.strokeStyle=col+"88";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(lblW,y);ctx.lineTo(mX,h*0.5);ctx.lineTo(outX,outY);ctx.stroke();
+    const px=state.pulse<0.5?lblW+(mX-lblW)*(state.pulse*2):mX+(outX-mX)*((state.pulse-0.5)*2);
     const py=state.pulse<0.5?y+(h*0.5-y)*(state.pulse*2):h*0.5+(outY-h*0.5)*((state.pulse-0.5)*2);
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,3,0,6.28);ctx.fill();
-    ctx.fillStyle="#cbd5e1";ctx.font="10px monospace";ctx.fillText(trLbl(d.label_ru).slice(0,17),6,y+3);
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,3.5,0,6.28);ctx.fill();
+    ctx.fillStyle="#e2e8f0";ctx.font="12px monospace";ctx.fillText(trLbl(d.label_ru),8,y+4);
   });
-  ctx.fillStyle="#0d1626";ctx.strokeStyle="#00f0ff";ctx.beginPath();ctx.arc(mX,h*0.5,14,0,6.28);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#00f0ff";ctx.font="bold 9px monospace";ctx.textAlign="center";ctx.fillText("LGBM",mX,h*0.5+3);
-  ctx.textAlign="left";ctx.fillStyle="#00e676";ctx.fillText("STAY",w-68,h*0.28+3);
-  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",w-68,h*0.72+3);
+  ctx.fillStyle="#0d1626";ctx.strokeStyle="#00f0ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(mX,h*0.5,18,0,6.28);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#00f0ff";ctx.font="bold 11px monospace";ctx.textAlign="center";ctx.fillText("LGBM",mX,h*0.5+4);
+  ctx.textAlign="left";ctx.font="bold 12px monospace";ctx.fillStyle="#00e676";ctx.fillText("STAY",outX+8,h*0.28+4);
+  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",outX+8,h*0.72+4);
 }
 function triggerPulse(){
   if(pulseRaf)cancelAnimationFrame(pulseRaf);
@@ -190,27 +222,43 @@ async function runPredict(){
   const maxS=Math.max(0.05,...d.top_drivers.map(x=>Math.abs(x.shap)));
   g("shap-list").innerHTML=d.top_drivers.slice(0,7).map(x=>{
     const lbl=trLbl(x.label_ru),w=Math.min(100,Math.abs(x.shap)/maxS*100),c=x.shap>0?"var(--rd)":"var(--gn)";
-    return `<div class="s-item"><span class="s-lbl" title="${lbl}">${lbl}</span><div class="s-bar-bg"><div class="s-bar" style="width:${w}%;background:${c}"></div></div><span style="font-family:monospace;color:${c};text-align:right">${x.shap>0?"+":""}${x.shap.toFixed(2)}</span></div>`;
+    return `<div class="s-item"><span class="s-lbl">${lbl}</span><div class="s-bar-bg"><div class="s-bar" style="width:${w}%;background:${c}"></div></div><span style="font-family:monospace;color:${c};text-align:right">${x.shap>0?"+":""}${x.shap.toFixed(2)}</span></div>`;
   }).join("");
   const maxMs=Math.max(1,...d.stages.map(s=>s.ms));
   g("pipe").innerHTML=d.stages.map(s=>`<div class="stg"><div class="stg-top"><b>${s.name}</b><span>${s.ms.toFixed(2)} мс</span></div><div class="wave-bg"><div class="wave-fill" style="width:${Math.max(12,s.ms/maxMs*100)}%"></div></div></div>`).join("");
   g("tlog").textContent=`[${new Date().toLocaleTimeString()}] ВЕКТОР=[${d.tensor_hex}] | P(ОТТОК)=${cp}% | ЗАДЕРЖКА=${d.latency_ms} мс`;
   drawIso();triggerPulse();
 }
-function applyPreset(key){
-  const p=state.presets[key].data;
+function applyPreset(p){
   Object.entries(p).forEach(([k,v])=>{const el=g(k);if(!el)return;if(el.type==="checkbox")el.checked=(v==="Yes"||v===1);else el.value=v;});
   runPredict();
 }
+function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}if(demoBtn){demoBtn.textContent="[▶ АВТО-СИМУЛЯЦИЯ]";demoBtn.classList.remove("demo-on");}}
+function toggleDemo(){
+  if(demoTimer){stopDemo();return;}
+  demoBtn.textContent="[■ СТОП СИМУЛЯЦИЯ]";demoBtn.classList.add("demo-on");
+  const step=()=>{
+    demoIdx=(demoIdx+1)%PRESET_LIST.length;
+    const tgt=PRESET_LIST[demoIdx][1],t0=+g("tenure").value,m0=+g("MonthlyCharges").value;
+    Object.entries(tgt).forEach(([k,v])=>{if(k==="tenure"||k==="MonthlyCharges"||k==="TotalCharges")return;const el=g(k);if(!el)return;if(el.type==="checkbox")el.checked=(v==="Yes"||v===1);else el.value=v;});
+    let f=0;const iv=setInterval(()=>{f++;const k=f/4;g("tenure").value=Math.round(t0+(tgt.tenure-t0)*k);g("MonthlyCharges").value=(m0+(tgt.MonthlyCharges-m0)*k).toFixed(1);g("TotalCharges").value=Math.round(g("tenure").value*g("MonthlyCharges").value);runPredict();if(f>=4)clearInterval(iv);},130);
+  };
+  step();demoTimer=setInterval(step,2500);
+}
+g("hud").addEventListener("mousedown",e=>{if(e.button===0){cam.dragging=true;cam.lx=e.clientX;cam.ly=e.clientY;}});
+window.addEventListener("mouseup",()=>{cam.dragging=false;});
+g("hud").addEventListener("mouseleave",()=>{cam.dragging=false;});
+g("hud").addEventListener("mousemove",e=>{if(!cam.dragging)return;cam.yaw+=(e.clientX-cam.lx)*0.008;cam.pitch=Math.max(-1.15,Math.min(1.15,cam.pitch+(e.clientY-cam.ly)*0.008));cam.lx=e.clientX;cam.ly=e.clientY;drawIso();});
+g("reset-cam").onclick=()=>{cam.yaw=-0.68;cam.pitch=0.46;drawIso();};
+window.addEventListener("resize",()=>{drawIso();drawRoute();});
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{
-  if(el.id==="tenure"||el.id==="MonthlyCharges")g("TotalCharges").value=Math.round(g("tenure").value*g("MonthlyCharges").value);
+  stopDemo();if(el.id==="tenure"||el.id==="MonthlyCharges")g("TotalCharges").value=Math.round(g("tenure").value*g("MonthlyCharges").value);
   clearTimeout(timer);timer=setTimeout(runPredict,30);
 }));
-fetch("/meta").then(r=>r.json()).then(m=>{
-  state.presets=m.presets;const box=g("presets");
-  Object.entries(m.presets).forEach(([k,v])=>{const b=document.createElement("button");b.textContent=v.label;b.onclick=()=>applyPreset(k);box.appendChild(b);});
-  applyPreset("new_monthly");
-});
+const box=g("presets");
+PRESET_LIST.forEach(([lbl,data],i)=>{const b=document.createElement("button");b.textContent=lbl;b.onclick=()=>{stopDemo();demoIdx=i;applyPreset(data);};box.appendChild(b);});
+demoBtn=document.createElement("button");demoBtn.textContent="[▶ АВТО-СИМУЛЯЦИЯ]";demoBtn.onclick=toggleDemo;box.appendChild(demoBtn);
+applyPreset(PRESET_LIST[0][1]);
 </script>
 </body>
 </html>
