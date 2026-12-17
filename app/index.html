@@ -42,13 +42,14 @@ select{background:#09111e;color:var(--tx);border:1px solid var(--b);border-radiu
 .viz-row{display:grid;grid-template-columns:1.35fr .65fr;gap:10px;align-items:stretch}
 @media(max-width:1180px){.viz-row{grid-template-columns:1fr}}
 canvas{width:100%;background:#050911;border:1px solid var(--b);border-radius:6px;display:block}
-#hud{height:380px;margin-bottom:6px;cursor:grab}#hud:active{cursor:grabbing}#route{height:115px}
+#hud{height:380px;margin-bottom:6px;cursor:grab}#hud:active{cursor:grabbing}#route{height:128px}
 .shap-list{display:flex;flex-direction:column;gap:7px}
 .s-item{display:grid;grid-template-columns:1fr 78px 46px;align-items:center;gap:6px;font-size:11px}
 .s-lbl{white-space:normal;overflow:visible;line-height:1.25;color:var(--mt)}
 .s-bar-bg{height:8px;background:#09111e;border-radius:3px;overflow:hidden}
 .s-bar{height:100%;border-radius:3px;transition:width .2s}
-.advice{background:#09111e;border-left:3px solid var(--cy);padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.4}
+.advice{background:#09111e;border-left:3px solid var(--cy);padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.roi-pill{font-family:monospace;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid #1e293b;white-space:nowrap}
 .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 @media(max-width:800px){.pipe{grid-template-columns:repeat(2,1fr)}}
 .stg{background:#09111e;border:1px solid var(--b);border-radius:5px;padding:6px 8px;font-family:monospace;font-size:11px}
@@ -110,18 +111,18 @@ const TOGGLES=[["PaperlessBilling","Эл. счёт"],["SeniorCitizen","Пожи�
 const RU_VAL={"Month-to-month":"Помесячный","Two year":"2 года","One year":"1 год","Fiber optic":"Оптоволокно","Electronic check":"Электронный чек","Mailed check":"Бумажный чек","Bank transfer (automatic)":"Автоплатёж (банк)","Credit card (automatic)":"Автоплатёж (карта)","No internet service":"Нет интернета","No phone service":"Нет телефона","No":"Нет","Yes":"Да"};
 const trLbl=s=>{let r=s;Object.entries(RU_VAL).forEach(([k,v])=>{r=r.replace(new RegExp(`:\\s*${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`),`: ${v}`);});return r;};
 const PRESET_LIST=[
-  ["[01] ОСТАЁТСЯ (3%)",{gender:"Female",SeniorCitizen:0,Partner:"Yes",Dependents:"Yes",tenure:66,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"Yes",DeviceProtection:"Yes",TechSupport:"Yes",StreamingTV:"No",StreamingMovies:"No",Contract:"Two year",PaperlessBilling:"No",PaymentMethod:"Bank transfer (automatic)",MonthlyCharges:65.0,TotalCharges:4290}],
-  ["[02] НИЗКИЙ РИСК (14%)",{gender:"Male",SeniorCitizen:0,Partner:"Yes",Dependents:"No",tenure:36,PhoneService:"Yes",MultipleLines:"No",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"Yes",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"One year",PaperlessBilling:"No",PaymentMethod:"Credit card (automatic)",MonthlyCharges:55.0,TotalCharges:1980}],
-  ["[03] ПОГРАНИЧНЫЙ (28%)",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:28,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"Fiber optic",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"One year",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:78.0,TotalCharges:2184}],
-  ["[04] ВЫСОКИЙ РИСК (58%)",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:10,PhoneService:"Yes",MultipleLines:"No",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"No",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:82.0,TotalCharges:820}],
-  ["[05] КРИТИЧЕСКИЙ (84%)",{gender:"Female",SeniorCitizen:1,Partner:"No",Dependents:"No",tenure:1,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"Yes",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Electronic check",MonthlyCharges:102.0,TotalCharges:102}]
+  ["[01] ЛОЯЛЬНЫЙ 2 ГОДА",{gender:"Female",SeniorCitizen:0,Partner:"Yes",Dependents:"Yes",tenure:66,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"Yes",DeviceProtection:"Yes",TechSupport:"Yes",StreamingTV:"No",StreamingMovies:"No",Contract:"Two year",PaperlessBilling:"No",PaymentMethod:"Bank transfer (automatic)",MonthlyCharges:65.0,TotalCharges:4290}],
+  ["[02] НИЗКИЙ РИСК",{gender:"Male",SeniorCitizen:0,Partner:"Yes",Dependents:"No",tenure:36,PhoneService:"Yes",MultipleLines:"No",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"Yes",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"One year",PaperlessBilling:"No",PaymentMethod:"Credit card (automatic)",MonthlyCharges:55.0,TotalCharges:1980}],
+  ["[03] ПОГРАНИЧНЫЙ",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:26,PhoneService:"Yes",MultipleLines:"No",InternetService:"DSL",OnlineSecurity:"Yes",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"No",StreamingMovies:"No",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:56.0,TotalCharges:1456}],
+  ["[04] ВЫСОКИЙ РИСК",{gender:"Male",SeniorCitizen:0,Partner:"No",Dependents:"No",tenure:10,PhoneService:"Yes",MultipleLines:"No",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"No",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Mailed check",MonthlyCharges:82.0,TotalCharges:820}],
+  ["[05] КРИТИЧЕСКИЙ",{gender:"Female",SeniorCitizen:1,Partner:"No",Dependents:"No",tenure:1,PhoneService:"Yes",MultipleLines:"Yes",InternetService:"Fiber optic",OnlineSecurity:"No",OnlineBackup:"No",DeviceProtection:"No",TechSupport:"No",StreamingTV:"Yes",StreamingMovies:"Yes",Contract:"Month-to-month",PaperlessBilling:"Yes",PaymentMethod:"Electronic check",MonthlyCharges:102.0,TotalCharges:102}]
 ];
 const tgBox=document.getElementById("toggles");
 TOGGLES.forEach(([k,l])=>{const lb=document.createElement("label");lb.className="chk";lb.innerHTML=`<input type="checkbox" id="${k}"><span>${l}</span>`;tgBox.appendChild(lb);});
 const g=id=>document.getElementById(id);
 let timer=null,pulseRaf=null,demoTimer=null,demoIdx=0,demoBtn=null;
 const cam={yaw:-0.68,pitch:0.46,dragging:false,lx:0,ly:0};
-const state={prob:0.5,thr:0.2,drivers:[],pulse:1};
+const state={prob:0.5,thr:0.21,drivers:[],pulse:1,modelName:"Soft-Voting Ensemble"};
 const setupCanvas=(cv)=>{
   const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
@@ -155,24 +156,20 @@ function drawIso(){
     return[w*0.5+x1*sc*1.35*k,h*0.52-y2*sc*1.2*k];
   };
   const line=(a,b,col,lw=1,dash=[])=>{ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();};
-  // Cube wireframe + floor grid
   for(let i=0;i<=4;i++){const t=i/4;line(proj(t,0,0),proj(t,1,0),"#162844");line(proj(0,t,0),proj(1,t,0),"#162844");}
   [[[0,0,1],[1,0,1]],[[1,0,1],[1,1,1]],[[1,1,1],[0,1,1]],[[0,1,1],[0,0,1]],[[1,0,0],[1,0,1]],[[1,1,0],[1,1,1]],[[0,1,0],[0,1,1]]].forEach(([a,b])=>line(proj(...a),proj(...b),"#1b3152"));
-  // Axes
   const o=proj(0,0,0);
   [[proj(1.06,0,0),"X: Стаж (мес.)"],[proj(0,1.06,0),"Y: Платёж ($)"],[proj(0,0,1.08),"Z: Услуги"]].forEach(([p,lbl])=>{
     line(o,p,"#475569",1.8);ctx.fillStyle="#cbd5e1";ctx.font="bold 12px monospace";ctx.fillText(lbl,p[0]+5,p[1]+3);
   });
-  // Decision boundary plane
   const bx=0.22+state.thr*0.42,p1=proj(bx,0,0),p2=proj(bx,1,0),p3=proj(bx,1,1),p4=proj(bx,0,1);
   ctx.fillStyle="rgba(255,61,87,0.14)";ctx.strokeStyle="#ff3d57aa";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle="#ff8a80";ctx.font="bold 12px monospace";ctx.fillText(`Порог = ${state.thr.toFixed(2)}`,p4[0]+6,p4[1]-4);
-  // Customer point + crosshairs
   const xn=Math.min(1,Math.max(0,+g("tenure").value/72)),yn=Math.min(1,Math.max(0,(+g("MonthlyCharges").value-18)/102));
   const zn=TOGGLES.slice(4).filter(([k])=>g(k).checked).length/8;
-  const pt=proj(xn,yn,zn),base=proj(xn,yn,0),axX=proj(xn,0,0),axY=proj(0,yn,0);
-  [[pt,base],[base,axX],[base,axY]].forEach(([a,b])=>line(a,b,"#00f0ff99",1.3,[4,4]));
+  const pt=proj(xn,yn,zn),base=proj(xn,yn,0),axX=proj(xn,0,0),axY=proj(0,yn,0),axZ=proj(0,0,zn);
+  [[pt,base],[base,axX],[base,axY],[pt,axZ]].forEach(([a,b])=>line(a,b,"#00f0ff99",1.3,[4,4]));
+  [axX,axY,axZ].forEach(p=>{ctx.fillStyle="#00f0ff99";ctx.beginPath();ctx.arc(p[0],p[1],2.8,0,6.28);ctx.fill();});
   const col=state.prob>=state.thr?"#ff3d57":"#00f0ff";
   line([pt[0]-12,pt[1]],[pt[0]+12,pt[1]],col,2);line([pt[0],pt[1]-12],[pt[0],pt[1]+12],col,2);
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(pt[0],pt[1],5.5,0,6.28);ctx.fill();
@@ -180,23 +177,34 @@ function drawIso(){
   const stP=proj(0.88,0.12,0.06),chP=proj(0.1,0.88,0.06);
   ctx.font="bold 13px monospace";ctx.fillStyle="#00e676";ctx.fillText("STAY",stP[0],stP[1]);
   ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",chP[0],chP[1]);
+  // Top-left threshold pill (zero overlap)
+  ctx.fillStyle="rgba(9,17,30,0.92)";ctx.strokeStyle="#ff3d5799";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.roundRect(10,10,126,24,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ff8a80";ctx.font="bold 11px monospace";ctx.fillText(`Порог = ${state.thr.toFixed(2)}`,19,26);
 }
 function drawRoute(){
   const{ctx,w,h}=setupCanvas(g("route"));
   ctx.clearRect(0,0,w,h);
-  const top3=state.drivers.slice(0,3),lblW=218,mX=Math.max(lblW+65,w*0.64),outX=w-78,outY=state.prob>=state.thr?h*0.72:h*0.28;
+  const top3=state.drivers.slice(0,3),lblW=215,mX=Math.max(lblW+70,w*0.54),aggX=Math.max(mX+85,w*0.76),outX=w-72;
+  const baseModels=["LogReg","RF","LGBM"],mYs=[24,64,104],outY=state.prob>=state.thr?h*0.72:h*0.28;
   top3.forEach((d,i)=>{
-    const y=24+i*33,col=d.shap>0?"#ff3d57":"#00f0ff";
-    ctx.strokeStyle=col+"88";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(lblW,y);ctx.lineTo(mX,h*0.5);ctx.lineTo(outX,outY);ctx.stroke();
-    const px=state.pulse<0.5?lblW+(mX-lblW)*(state.pulse*2):mX+(outX-mX)*((state.pulse-0.5)*2);
-    const py=state.pulse<0.5?y+(h*0.5-y)*(state.pulse*2):h*0.5+(outY-h*0.5)*((state.pulse-0.5)*2);
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,3.5,0,6.28);ctx.fill();
-    ctx.fillStyle="#e2e8f0";ctx.font="12px monospace";ctx.fillText(trLbl(d.label_ru),8,y+4);
+    const y=24+i*40,col=d.shap>0?"#ff3d57":"#00f0ff";
+    ctx.strokeStyle=col+"66";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(lblW,y);ctx.lineTo(mX-28,mYs[i]);ctx.stroke();
+    ctx.fillStyle="#e2e8f0";ctx.font="11.5px monospace";ctx.fillText(trLbl(d.label_ru),8,y+4);
+    if(state.pulse<0.5){const t=state.pulse*2;ctx.fillStyle=col;ctx.beginPath();ctx.arc(lblW+(mX-28-lblW)*t,y+(mYs[i]-y)*t,3,0,6.28);ctx.fill();}
   });
-  ctx.fillStyle="#0d1626";ctx.strokeStyle="#00f0ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(mX,h*0.5,18,0,6.28);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#00f0ff";ctx.font="bold 11px monospace";ctx.textAlign="center";ctx.fillText("LGBM",mX,h*0.5+4);
-  ctx.textAlign="left";ctx.font="bold 12px monospace";ctx.fillStyle="#00e676";ctx.fillText("STAY",outX+8,h*0.28+4);
-  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",outX+8,h*0.72+4);
+  mYs.forEach((my,i)=>{
+    ctx.strokeStyle="#00f0ff66";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(mX+28,my);ctx.lineTo(aggX-42,h*0.5);ctx.stroke();
+    ctx.fillStyle="#0d1626";ctx.strokeStyle="#0ea5e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(mX-28,my-11,56,22,4);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#bae6fd";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(baseModels[i],mX,my+3.5);
+  });
+  const outCol=state.prob>=state.thr?"#ff3d57":"#00e676";
+  ctx.strokeStyle=outCol;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(aggX+42,h*0.5);ctx.lineTo(outX-6,outY);ctx.stroke();
+  if(state.pulse>=0.5){const t=(state.pulse-0.5)*2;ctx.fillStyle=outCol;ctx.beginPath();ctx.arc(aggX+42+(outX-6-aggX-42)*t,h*0.5+(outY-h*0.5)*t,3.5,0,6.28);ctx.fill();}
+  ctx.fillStyle="#0d1626";ctx.strokeStyle="#00f0ff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(aggX-42,h*0.5-15,84,30,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#00f0ff";ctx.font="bold 10px monospace";ctx.fillText("SOFT-VOTING",aggX,h*0.5+3.5);
+  ctx.textAlign="left";ctx.font="bold 12px monospace";ctx.fillStyle="#00e676";ctx.fillText("STAY",outX,h*0.28+4);
+  ctx.fillStyle="#ff3d57";ctx.fillText("CHURN",outX,h*0.72+4);
 }
 function triggerPulse(){
   if(pulseRaf)cancelAnimationFrame(pulseRaf);
@@ -208,7 +216,7 @@ async function runPredict(){
   syncLabels();
   const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
   const d=await r.json();
-  state.prob=d.churn_probability;state.thr=d.threshold;state.drivers=d.top_drivers;
+  state.prob=d.churn_probability;state.thr=d.threshold;state.drivers=d.top_drivers;state.modelName=d.model_name;
   g("m-badge").textContent=`МОДЕЛЬ: ${d.model_name}`;
   g("lat-badge").textContent=`ЗАДЕРЖКА: ${d.latency_ms.toFixed(1)} мс`;
   const sp=(d.stay_probability*100).toFixed(1),cp=(d.churn_probability*100).toFixed(1);
@@ -218,7 +226,9 @@ async function runPredict(){
   const tier=g("risk-tier");tier.textContent=`РИСК: ${d.risk_tier} (порог ${d.threshold})`;
   tier.style.background=d.risk_tier==="КРИТИЧЕСКИЙ"?"#ff3d5733":d.risk_tier==="СРЕДНИЙ"?"#ffb30033":"#00e67633";
   tier.style.color=d.risk_tier==="КРИТИЧЕСКИЙ"?"var(--rd)":d.risk_tier==="СРЕДНИЙ"?"var(--am)":"var(--gn)";
-  g("advice").textContent=d.retention_action;
+  const expNet=Math.round(d.churn_probability*250-50);
+  const roiBadge=d.churn_probability>=d.threshold?`<span class="roi-pill" style="color:var(--gn);background:#00e6761a;border-color:#00e67655">ОЖИДАЕМЫЙ ROI: ${expNet>=0?"+":""}$${expNet}</span>`:`<span class="roi-pill" style="color:var(--mt);background:#0f172a">ROI: $0 (БЕЗ ОФФЕРА)</span>`;
+  g("advice").innerHTML=`${roiBadge}<span>${d.retention_action}</span>`;
   const maxS=Math.max(0.05,...d.top_drivers.map(x=>Math.abs(x.shap)));
   g("shap-list").innerHTML=d.top_drivers.slice(0,7).map(x=>{
     const lbl=trLbl(x.label_ru),w=Math.min(100,Math.abs(x.shap)/maxS*100),c=x.shap>0?"var(--rd)":"var(--gn)";
@@ -258,7 +268,7 @@ document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input
 const box=g("presets");
 PRESET_LIST.forEach(([lbl,data],i)=>{const b=document.createElement("button");b.textContent=lbl;b.onclick=()=>{stopDemo();demoIdx=i;applyPreset(data);};box.appendChild(b);});
 demoBtn=document.createElement("button");demoBtn.textContent="[▶ АВТО-СИМУЛЯЦИЯ]";demoBtn.onclick=toggleDemo;box.appendChild(demoBtn);
-applyPreset(PRESET_LIST[0][1]);
+fetch("/meta").then(r=>r.json()).then(m=>{state.modelName=m.model_name;state.thr=m.threshold;applyPreset(PRESET_LIST[0][1]);}).catch(()=>applyPreset(PRESET_LIST[0][1]));
 </script>
 </body>
 </html>
