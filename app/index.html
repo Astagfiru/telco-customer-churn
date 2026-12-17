@@ -122,7 +122,7 @@ TOGGLES.forEach(([k,l])=>{const lb=document.createElement("label");lb.className=
 const g=id=>document.getElementById(id);
 let timer=null,pulseRaf=null,demoTimer=null,demoIdx=0,demoBtn=null;
 const cam={yaw:-0.68,pitch:0.46,dragging:false,lx:0,ly:0};
-const state={prob:0.5,thr:0.21,drivers:[],pulse:1,modelName:"Soft-Voting Ensemble"};
+const state={prob:0.5,thr:0.21,drivers:[],pulse:1,modelName:"Soft-Voting Ensemble",votes:{}};
 const setupCanvas=(cv)=>{
   const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
@@ -185,18 +185,21 @@ function drawIso(){
 function drawRoute(){
   const{ctx,w,h}=setupCanvas(g("route"));
   ctx.clearRect(0,0,w,h);
-  const top3=state.drivers.slice(0,3),lblW=215,mX=Math.max(lblW+70,w*0.54),aggX=Math.max(mX+85,w*0.76),outX=w-72;
+  const top3=state.drivers.slice(0,3),lblW=215,mX=Math.max(lblW+80,w*0.52),aggX=Math.max(mX+105,w*0.77),outX=w-72;
   const baseModels=["LogReg","RF","LGBM"],mYs=[24,64,104],outY=state.prob>=state.thr?h*0.72:h*0.28;
   top3.forEach((d,i)=>{
     const y=24+i*40,col=d.shap>0?"#ff3d57":"#00f0ff";
-    ctx.strokeStyle=col+"66";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(lblW,y);ctx.lineTo(mX-28,mYs[i]);ctx.stroke();
+    ctx.strokeStyle=col+"66";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(lblW,y);ctx.lineTo(mX-48,mYs[i]);ctx.stroke();
     ctx.fillStyle="#e2e8f0";ctx.font="11.5px monospace";ctx.fillText(trLbl(d.label_ru),8,y+4);
-    if(state.pulse<0.5){const t=state.pulse*2;ctx.fillStyle=col;ctx.beginPath();ctx.arc(lblW+(mX-28-lblW)*t,y+(mYs[i]-y)*t,3,0,6.28);ctx.fill();}
+    if(state.pulse<0.5){const t=state.pulse*2;ctx.fillStyle=col;ctx.beginPath();ctx.arc(lblW+(mX-48-lblW)*t,y+(mYs[i]-y)*t,3,0,6.28);ctx.fill();}
   });
   mYs.forEach((my,i)=>{
-    ctx.strokeStyle="#00f0ff66";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(mX+28,my);ctx.lineTo(aggX-42,h*0.5);ctx.stroke();
-    ctx.fillStyle="#0d1626";ctx.strokeStyle="#0ea5e9";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(mX-28,my-11,56,22,4);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#bae6fd";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(baseModels[i],mX,my+3.5);
+    const nm=baseModels[i],v=state.votes[nm]??state.prob;
+    const vCol=v>=state.thr+0.15?"#ef4444":v>=state.thr-0.05?"#f59e0b":"#10b981";
+    const lw=1.5+Math.min(2.5,Math.abs(v-state.thr)*5.0);
+    ctx.strokeStyle=vCol;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(mX+48,my);ctx.lineTo(aggX-42,h*0.5);ctx.stroke();
+    ctx.fillStyle="#0d1626";ctx.strokeStyle=vCol;ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(mX-48,my-11,96,22,4);ctx.fill();ctx.stroke();
+    ctx.fillStyle=vCol;ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(`${nm} · ${Math.round(v*100)}%`,mX,my+3.5);
   });
   const outCol=state.prob>=state.thr?"#ff3d57":"#00e676";
   ctx.strokeStyle=outCol;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(aggX+42,h*0.5);ctx.lineTo(outX-6,outY);ctx.stroke();
@@ -216,7 +219,7 @@ async function runPredict(){
   syncLabels();
   const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
   const d=await r.json();
-  state.prob=d.churn_probability;state.thr=d.threshold;state.drivers=d.top_drivers;state.modelName=d.model_name;
+  state.prob=d.churn_probability;state.thr=d.threshold;state.drivers=d.top_drivers;state.modelName=d.model_name;state.votes=d.model_votes||{};
   g("m-badge").textContent=`МОДЕЛЬ: ${d.model_name}`;
   g("lat-badge").textContent=`ЗАДЕРЖКА: ${d.latency_ms.toFixed(1)} мс`;
   const sp=(d.stay_probability*100).toFixed(1),cp=(d.churn_probability*100).toFixed(1);

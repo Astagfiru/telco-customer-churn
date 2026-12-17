@@ -159,6 +159,14 @@ def predict(customer: CustomerInput) -> Dict[str, Any]:
     t3 = time.perf_counter()
 
     prob = float(CLF.predict_proba(X_tr)[0, 1])
+    if isinstance(CLF, VotingClassifier):
+        name_map = {"lr": "LogReg", "rf": "RF", "lgb": "LGBM"}
+        model_votes = {
+            name_map.get(k, k): round(float(est.predict_proba(X_tr)[0, 1]), 4)
+            for k, est in CLF.named_estimators_.items()
+        }
+    else:
+        model_votes = {MODEL_NAME: round(prob, 4)}
     t4 = time.perf_counter()
 
     sv = _shap_single(CLF, EXPLAINERS, X_tr)
@@ -203,4 +211,5 @@ def predict(customer: CustomerInput) -> Dict[str, Any]:
         "retention_action": advice,
         "tensor_hex": tensor_hex,
         "model_name": MODEL_NAME,
+        "model_votes": model_votes,
     }
