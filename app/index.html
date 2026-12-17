@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TELCO CHURN ENGINE // LIVE INFERENCE</title>
+<style>
+:root{--bg:#060b14;--panel:#0d1626;--b:#1e293b;--cy:#00f0ff;--gn:#00e676;--am:#ffb300;--rd:#ff3d57;--tx:#e2e8f0;--mt:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px}
+.bar,.panel{background:var(--panel);border:1px solid var(--b);border-radius:8px;padding:10px 12px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-family:monospace;font-weight:700;color:var(--cy);letter-spacing:1px;font-size:14px}
+.badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:monospace;font-size:11px}
+.pill{padding:3px 8px;border-radius:4px;border:1px solid var(--b);background:#09111e}
+.pill.ok{color:var(--gn);border-color:#00e67644}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+button{background:#111c30;color:var(--tx);border:1px solid #2a3b57;border-radius:5px;padding:5px 9px;font-family:monospace;font-size:11px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--cy);color:var(--cy)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:8px;flex:1}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+h2{font-family:monospace;font-size:11px;color:var(--cy);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
+.ctrl{display:flex;flex-direction:column;gap:7px}
+.row{display:flex;flex-direction:column;gap:3px}
+.row label{display:flex;justify-content:space-between;color:var(--mt);font-size:11px}
+.row label b{color:var(--tx);font-family:monospace}
+input[type=range]{width:100%;accent-color:var(--cy)}
+select{background:#09111e;color:var(--tx);border:1px solid var(--b);border-radius:4px;padding:4px 6px;font-size:12px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
+.chk{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mt);background:#09111e;padding:4px 6px;border-radius:4px;border:1px solid var(--b);cursor:pointer}
+.chk input{accent-color:var(--cy)}
+.right{display:flex;flex-direction:column;gap:8px}
+.prob-head{display:flex;justify-content:space-between;align-items:center;font-family:monospace;margin-bottom:4px}
+.tier{padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px}
+.seg{position:relative;height:20px;background:#09111e;border-radius:5px;overflow:hidden;border:1px solid var(--b);display:flex}
+.seg-stay{background:linear-gradient(90deg,#00b248,var(--gn));transition:width .2s}
+.seg-churn{background:linear-gradient(90deg,var(--am),var(--rd));transition:width .2s}
+.thr-mark{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.viz-row{display:grid;grid-template-columns:1.1fr .9fr;gap:8px;align-items:stretch}
+@media(max-width:1100px){.viz-row{grid-template-columns:1fr}}
+canvas{width:100%;height:245px;background:#050911;border:1px solid var(--b);border-radius:6px;display:block}
+.shap-list{display:flex;flex-direction:column;gap:5px}
+.s-item{display:grid;grid-template-columns:1fr 90px 46px;align-items:center;gap:6px;font-size:11px}
+.s-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mt)}
+.s-bar-bg{height:8px;background:#09111e;border-radius:3px;position:relative;overflow:hidden}
+.s-bar{height:100%;border-radius:3px}
+.advice{background:#09111e;border-left:3px solid var(--cy);padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.4}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media(max-width:800px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.stg{background:#09111e;border:1px solid var(--b);border-radius:5px;padding:6px 8px;font-family:monospace;font-size:11px}
+.stg b{color:var(--cy);display:block;font-size:10px}
+.log{margin-top:6px;font-family:monospace;font-size:10px;color:var(--mt);background:#050911;padding:5px 8px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">TELCO CHURN ENGINE // LIVE INFERENCE</div>
+  <div class="badges">
+    <span class="pill" id="m-badge">BEST MODEL: ...</span>
+    <span class="pill" id="lat-badge">LATENCY: -- ms</span>
+    <span class="pill ok">● ONLINE / REAL-TIME</span>
+  </div>
+  <div class="presets" id="presets"></div>
+</header>
+<main class="grid">
+  <section class="panel">
+    <h2>Параметры клиента</h2>
+    <div class="ctrl">
+      <div class="row"><label>Срок обслуживания (tenure) <b id="v-tenure">12 мес.</b></label><input type="range" id="tenure" min="0" max="72" value="12"></div>
+      <div class="row"><label>Ежемесячный платёж <b id="v-mc">$70.00</b></label><input type="range" id="MonthlyCharges" min="18" max="120" step="0.5" value="70"></div>
+      <div class="row"><label>Общие начисления <b id="v-tc">$840.00</b></label><input type="range" id="TotalCharges" min="0" max="9000" step="10" value="840"></div>
+      <div class="row"><label>Тип контракта</label><select id="Contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
+      <div class="row"><label>Интернет-услуга</label><select id="InternetService"><option>Fiber optic</option><option>DSL</option><option>No</option></select></div>
+      <div class="row"><label>Способ оплаты</label><select id="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+      <div class="toggles" id="toggles"></div>
+    </div>
+  </section>
+  <section class="panel right">
+    <div>
+      <div class="prob-head">
+        <span>ОСТАНЕТСЯ: <b id="p-stay" style="color:var(--gn)">--%</b> | ОТТОК: <b id="p-churn" style="color:var(--rd)">--%</b></span>
+        <span class="tier" id="risk-tier">--</span>
+      </div>
+      <div class="seg"><div class="seg-stay" id="bar-stay" style="width:50%"></div><div class="seg-churn" id="bar-churn" style="width:50%"></div><div class="thr-mark" id="thr-mark" title="Порог ROI"></div></div>
+    </div>
+    <div class="viz-row">
+      <div><h2>3D-пространство признаков (60 FPS)</h2><canvas id="hud"></canvas></div>
+      <div><h2>SHAP-вклад признаков</h2><div class="shap-list" id="shap-list"></div></div>
+    </div>
+    <div class="advice" id="advice">Ожидание телеметрии...</div>
+  </section>
+</main>
+<footer class="panel">
+  <h2>Телеметрия конвейера</h2>
+  <div class="pipe" id="pipe"></div>
+  <div class="log" id="tlog">TENSOR STREAM: ожидание инференса...</div>
+</footer>
+<script>
+const TOGGLES=[["PaperlessBilling","Эл. счёт"],["SeniorCitizen","Пожилой"],["Partner","Партнёр"],["Dependents","Иждивенцы"],["PhoneService","Телефон"],["MultipleLines","Мультилинии"],["OnlineSecurity","Безопасность"],["OnlineBackup","Бэкап"],["DeviceProtection","Защита устр."],["TechSupport","Техподдержка"],["StreamingTV","ТВ-стриминг"],["StreamingMovies","Кино"]];
+const tgBox=document.getElementById("toggles");
+TOGGLES.forEach(([k,l])=>{const lb=document.createElement("label");lb.className="chk";lb.innerHTML=`<input type="checkbox" id="${k}"><span>${l}</span>`;tgBox.appendChild(lb);});
+const g=id=>document.getElementById(id);
+let timer=null,state={prob:0.5,drivers:[],ang:0,tilt:0.35,px:0,presets:{}};
+const payload=()=>({
+  gender:"Male",SeniorCitizen:g("SeniorCitizen").checked?1:0,
+  Partner:g("Partner").checked?"Yes":"No",Dependents:g("Dependents").checked?"Yes":"No",
+  tenure:+g("tenure").value,PhoneService:g("PhoneService").checked?"Yes":"No",
+  MultipleLines:g("MultipleLines").checked?"Yes":"No",InternetService:g("InternetService").value,
+  OnlineSecurity:g("OnlineSecurity").checked?"Yes":"No",OnlineBackup:g("OnlineBackup").checked?"Yes":"No",
+  DeviceProtection:g("DeviceProtection").checked?"Yes":"No",TechSupport:g("TechSupport").checked?"Yes":"No",
+  StreamingTV:g("StreamingTV").checked?"Yes":"No",StreamingMovies:g("StreamingMovies").checked?"Yes":"No",
+  Contract:g("Contract").value,PaperlessBilling:g("PaperlessBilling").checked?"Yes":"No",
+  PaymentMethod:g("PaymentMethod").value,MonthlyCharges:+g("MonthlyCharges").value,TotalCharges:+g("TotalCharges").value
+});
+function syncLabels(){
+  g("v-tenure").textContent=`${g("tenure").value} мес.`;
+  g("v-mc").textContent=`$${(+g("MonthlyCharges").value).toFixed(2)}`;
+  g("v-tc").textContent=`$${(+g("TotalCharges").value).toFixed(0)}`;
+}
+async function runPredict(){
+  syncLabels();
+  const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
+  const d=await r.json();
+  state.prob=d.churn_probability;state.drivers=d.top_drivers;
+  g("m-badge").textContent=`BEST MODEL: ${d.model_name}`;
+  g("lat-badge").textContent=`LATENCY: ${d.latency_ms.toFixed(1)} ms`;
+  const sp=(d.stay_probability*100).toFixed(1),cp=(d.churn_probability*100).toFixed(1);
+  g("p-stay").textContent=`${sp}%`;g("p-churn").textContent=`${cp}%`;
+  g("bar-stay").style.width=`${sp}%`;g("bar-churn").style.width=`${cp}%`;
+  g("thr-mark").style.left=`${(1-d.threshold)*100}%`;
+  const tier=g("risk-tier");tier.textContent=`РИСК: ${d.risk_tier} (порог ${d.threshold})`;
+  tier.style.background=d.risk_tier==="КРИТИЧЕСКИЙ"?"#ff3d5733":d.risk_tier==="СРЕДНИЙ"?"#ffb30033":"#00e67633";
+  tier.style.color=d.risk_tier==="КРИТИЧЕСКИЙ"?"var(--rd)":d.risk_tier==="СРЕДНИЙ"?"var(--am)":"var(--gn)";
+  g("advice").textContent=d.retention_action;
+  const maxS=Math.max(0.05,...d.top_drivers.map(x=>Math.abs(x.shap)));
+  g("shap-list").innerHTML=d.top_drivers.slice(0,7).map(x=>{
+    const w=Math.min(100,Math.abs(x.shap)/maxS*100),c=x.shap>0?"var(--rd)":"var(--gn)";
+    return `<div class="s-item"><span class="s-lbl" title="${x.label_ru}">${x.label_ru}</span><div class="s-bar-bg"><div class="s-bar" style="width:${w}%;background:${c}"></div></div><span style="font-family:monospace;color:${c};text-align:right">${x.shap>0?"+":""}${x.shap.toFixed(2)}</span></div>`;
+  }).join("");
+  g("pipe").innerHTML=d.stages.map(s=>`<div class="stg"><b>${s.name}</b><span>${s.ms.toFixed(2)} ms</span></div>`).join("");
+  g("tlog").textContent=`[${new Date().toLocaleTimeString()}] TENSOR_HEX=[${d.tensor_hex}] | P(CHURN)=${cp}% | LAT=${d.latency_ms}ms`;
+}
+function applyPreset(key){
+  const p=state.presets[key].data;
+  Object.entries(p).forEach(([k,v])=>{
+    const el=g(k);if(!el)return;
+    if(el.type==="checkbox")el.checked=(v==="Yes"||v===1);else el.value=v;
+  });
+  runPredict();
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{
+  if(el.id==="tenure"||el.id==="MonthlyCharges")g("TotalCharges").value=Math.round(g("tenure").value*g("MonthlyCharges").value);
+  clearTimeout(timer);timer=setTimeout(runPredict,30);
+}));
+const cv=g("hud"),ctx=cv.getContext("2d");
+cv.addEventListener("mousemove",e=>{const r=cv.getBoundingClientRect();state.tilt=((e.clientY-r.top)/r.height-0.5)*1.2;});
+const pts=Array.from({length:18},(_,i)=>({a:i*0.35,y:(i/17-0.5)*1.6,r:0.65+0.25*Math.sin(i*1.7)}));
+function draw(){
+  const w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;
+  ctx.clearRect(0,0,w,h);state.ang+=0.014;
+  const cx=w/2,cy=h/2,sc=Math.min(w,h)*0.33;
+  const proj=(x,y,z)=>{const ca=Math.cos(state.ang),sa=Math.sin(state.ang),ct=Math.cos(state.tilt),st=Math.sin(state.tilt);
+    const x1=x*ca-z*sa,z1=x*sa+z*ca,y2=y*ct-z1*st,z2=y*st+z1*ct,p=2.6/(2.6+z2);return[cx+x1*sc*p,cy+y2*sc*p,p];};
+  ctx.strokeStyle="#162844";ctx.lineWidth=1;
+  for(let i=0;i<pts.length;i++){
+    const p1=proj(Math.cos(pts[i].a)*pts[i].r,pts[i].y,Math.sin(pts[i].a)*pts[i].r);
+    const p2=proj(Math.cos(pts[(i+1)%pts.length].a)*pts[(i+1)%pts.length].r,pts[(i+1)%pts.length].y,Math.sin(pts[(i+1)%pts.length].a)*pts[(i+1)%pts.length].r);
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+  }
+  const stayA=[cx-sc*1.05,cy],churnA=[cx+sc*1.05,cy];
+  [[stayA,"#00e676","STAY"],[churnA,"#ff3d57","CHURN"]].forEach(([pos,col,lbl])=>{
+    ctx.fillStyle=col+"33";ctx.beginPath();ctx.arc(pos[0],pos[1],18,0,6.28);ctx.fill();
+    ctx.strokeStyle=col;ctx.beginPath();ctx.arc(pos[0],pos[1],11,0,6.28);ctx.stroke();
+    ctx.fillStyle=col;ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(lbl,pos[0],pos[1]+26);
+  });
+  const targetX=stayA[0]+(churnA[0]-stayA[0])*state.prob;
+  state.px+=(targetX-state.px)*0.12;
+  const py=cy+Math.sin(state.ang*2)*12;
+  state.drivers.slice(0,6).forEach((d,i)=>{
+    const np=proj(Math.cos(pts[i*2].a)*pts[i*2].r,pts[i*2].y,Math.sin(pts[i*2].a)*pts[i*2].r);
+    ctx.strokeStyle=d.shap>0?"#ff3d5766":"#00e67666";ctx.beginPath();ctx.moveTo(state.px,py);ctx.lineTo(np[0],np[1]);ctx.stroke();
+    ctx.fillStyle=d.shap>0?"#ff3d57":"#00f0ff";ctx.beginPath();ctx.arc(np[0],np[1],3.5*np[2],0,6.28);ctx.fill();
+  });
+  const pCol=state.prob>=0.5?"#ff3d57":state.prob>=0.2?"#ffb300":"#00e676";
+  ctx.fillStyle=pCol;ctx.shadowColor=pCol;ctx.shadowBlur=14;
+  ctx.beginPath();ctx.arc(state.px,py,7,0,6.28);ctx.fill();ctx.shadowBlur=0;
+  requestAnimationFrame(draw);
+}
+fetch("/meta").then(r=>r.json()).then(m=>{
+  state.presets=m.presets;
+  const box=g("presets");
+  Object.entries(m.presets).forEach(([k,v])=>{const b=document.createElement("button");b.textContent=v.label;b.onclick=()=>applyPreset(k);box.appendChild(b);});
+  applyPreset("new_monthly");draw();
+});
+</script>
+</body>
+</html>
