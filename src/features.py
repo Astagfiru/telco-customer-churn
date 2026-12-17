@@ -26,7 +26,10 @@ NUMERIC_COLS: List[str] = [
     "MonthlyCharges",
     "TotalCharges",
     "AvgMonthlySpend",
+    "ChargeRatio",
     "ServiceCount",
+    "HasFiberNoSupport",
+    "ContractRiskScore",
     "IsAutoPay",
 ]
 
@@ -54,7 +57,10 @@ FEATURE_LABELS_RU: Dict[str, str] = {
     "MonthlyCharges": "Ежемесячный платёж ($)",
     "TotalCharges": "Общие начисления ($)",
     "AvgMonthlySpend": "Средний чек за месяц ($)",
+    "ChargeRatio": "Рост чека (ChargeRatio)",
     "ServiceCount": "Количество услуг",
+    "HasFiberNoSupport": "Оптоволокно без техподдержки",
+    "ContractRiskScore": "Индекс риска контракта",
     "IsAutoPay": "Автоплатёж",
     "SeniorCitizen": "Пожилой клиент",
     "Contract": "Тип контракта",
@@ -75,9 +81,15 @@ FEATURE_LABELS_RU: Dict[str, str] = {
     "gender": "Пол",
 }
 
+CONTRACT_RISK_MAP: Dict[str, int] = {
+    "Month-to-month": 3,
+    "One year": 1,
+    "Two year": 0,
+}
+
 
 class DomainFeatureEngineer(BaseEstimator, TransformerMixin):
-    """Clean raw Telco data and engineer leak-free domain features."""
+    """Clean raw Telco data and engineer leak-free domain interaction features."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> "DomainFeatureEngineer":
         return self
@@ -98,8 +110,18 @@ class DomainFeatureEngineer(BaseEstimator, TransformerMixin):
             df["TotalCharges"] / denom,
             df["MonthlyCharges"],
         )
-
+        df["ChargeRatio"] = np.clip(
+            df["MonthlyCharges"].fillna(0) / np.maximum(df["AvgMonthlySpend"].fillna(1.0), 1e-3),
+            0.0,
+            5.0,
+        )
         df["ServiceCount"] = (df[SERVICE_COLS] == "Yes").sum(axis=1).astype(int)
+        df["HasFiberNoSupport"] = (
+            (df["InternetService"] == "Fiber optic") & (df["TechSupport"] != "Yes")
+        ).astype(int)
+        df["ContractRiskScore"] = (
+            df["Contract"].map(CONTRACT_RISK_MAP).fillna(2).astype(int)
+        )
         df["TenureGroup"] = pd.cut(
             df["tenure"],
             bins=[-1, 12, 24, 48, 60, 1000],
@@ -171,4 +193,3 @@ def generate_retention_advice(
 
     tier_prefix = "КРИТИЧЕСКИЙ РИСК" if prob >= threshold else "ПОВЫШЕННЫЙ РИСК"
     return f"{tier_prefix}: необходимо " + "; ".join(actions[:3]) + "."
-

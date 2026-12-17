@@ -1,11 +1,53 @@
 {
-  "best_model_name": "LightGBM (Tuned)",
-  "best_threshold": 0.2,
-  "f1_opt_threshold": 0.3,
-  "cv_pr_auc": {
-    "LogisticRegression (Tuned)": 0.6631,
-    "RandomForest (Tuned)": 0.6644,
-    "LightGBM (Tuned)": 0.6679
+  "best_model_name": "Soft-Voting Ensemble",
+  "best_threshold": 0.21,
+  "f1_opt_threshold": 0.36,
+  "oof_metrics": {
+    "Baseline (LogReg)": {
+      "Accuracy": 0.806,
+      "Precision": 0.6667,
+      "Recall": 0.5378,
+      "F1-Score": 0.5953,
+      "ROC-AUC": 0.8455,
+      "PR-AUC": 0.6604,
+      "Brier": 0.135
+    },
+    "LogisticRegression (Tuned)": {
+      "Accuracy": 0.806,
+      "Precision": 0.6669,
+      "Recall": 0.5371,
+      "F1-Score": 0.595,
+      "ROC-AUC": 0.8456,
+      "PR-AUC": 0.6606,
+      "Brier": 0.1349
+    },
+    "RandomForest (Tuned)": {
+      "Accuracy": 0.7977,
+      "Precision": 0.6738,
+      "Recall": 0.4602,
+      "F1-Score": 0.5469,
+      "ROC-AUC": 0.846,
+      "PR-AUC": 0.6585,
+      "Brier": 0.1357
+    },
+    "LightGBM (Tuned)": {
+      "Accuracy": 0.8053,
+      "Precision": 0.6724,
+      "Recall": 0.5191,
+      "F1-Score": 0.5859,
+      "ROC-AUC": 0.848,
+      "PR-AUC": 0.6615,
+      "Brier": 0.1339
+    },
+    "Soft-Voting Ensemble": {
+      "Accuracy": 0.8065,
+      "Precision": 0.6765,
+      "Recall": 0.5191,
+      "F1-Score": 0.5874,
+      "ROC-AUC": 0.8497,
+      "PR-AUC": 0.6661,
+      "Brier": 0.1334
+    }
   },
   "metrics": {
     "Baseline (Dummy)": {
@@ -14,65 +56,189 @@
       "Recall": 0.0,
       "F1-Score": 0.0,
       "ROC-AUC": 0.5,
-      "PR-AUC": 0.2654
+      "PR-AUC": 0.2654,
+      "Brier": 0.2654
     },
     "Baseline (LogReg)": {
-      "Accuracy": 0.7999,
-      "Precision": 0.6554,
-      "Recall": 0.5187,
-      "F1-Score": 0.5791,
-      "ROC-AUC": 0.8423,
-      "PR-AUC": 0.6378
+      "Accuracy": 0.7977,
+      "Precision": 0.6478,
+      "Recall": 0.5214,
+      "F1-Score": 0.5778,
+      "ROC-AUC": 0.8417,
+      "PR-AUC": 0.6367,
+      "Brier": 0.1378
     },
     "LogisticRegression (Tuned)": {
-      "Accuracy": 0.7991,
-      "Precision": 0.6512,
-      "Recall": 0.5241,
-      "F1-Score": 0.5807,
-      "ROC-AUC": 0.8421,
-      "PR-AUC": 0.639
+      "Accuracy": 0.797,
+      "Precision": 0.6438,
+      "Recall": 0.5267,
+      "F1-Score": 0.5794,
+      "ROC-AUC": 0.8409,
+      "PR-AUC": 0.634,
+      "Brier": 0.1381
     },
     "RandomForest (Tuned)": {
-      "Accuracy": 0.758,
-      "Precision": 0.5293,
-      "Recall": 0.7968,
-      "F1-Score": 0.6361,
-      "ROC-AUC": 0.8429,
-      "PR-AUC": 0.6503
+      "Accuracy": 0.7984,
+      "Precision": 0.6744,
+      "Recall": 0.4652,
+      "F1-Score": 0.5506,
+      "ROC-AUC": 0.8437,
+      "PR-AUC": 0.6561,
+      "Brier": 0.137
     },
     "LightGBM (Tuned)": {
-      "Accuracy": 0.8027,
-      "Precision": 0.6622,
+      "Accuracy": 0.8048,
+      "Precision": 0.6689,
       "Recall": 0.5241,
-      "F1-Score": 0.5851,
-      "ROC-AUC": 0.8465,
-      "PR-AUC": 0.6605
+      "F1-Score": 0.5877,
+      "ROC-AUC": 0.8463,
+      "PR-AUC": 0.6608,
+      "Brier": 0.1349
     },
-    "LightGBM (Tuned) (ROI thr=0.2)": {
-      "Accuracy": 0.7147,
-      "Precision": 0.4791,
-      "Recall": 0.8583,
-      "F1-Score": 0.6149,
-      "ROC-AUC": 0.8465,
-      "PR-AUC": 0.6605
+    "Soft-Voting Ensemble": {
+      "Accuracy": 0.8091,
+      "Precision": 0.6842,
+      "Recall": 0.5214,
+      "F1-Score": 0.5918,
+      "ROC-AUC": 0.8471,
+      "PR-AUC": 0.6558,
+      "Brier": 0.1351
+    },
+    "Soft-Voting Ensemble (ROI thr=0.21)": {
+      "Accuracy": 0.7076,
+      "Precision": 0.4716,
+      "Recall": 0.8449,
+      "F1-Score": 0.6054,
+      "ROC-AUC": 0.8471,
+      "PR-AUC": 0.6558,
+      "Brier": 0.1351
     }
   },
   "smote_comparison": {
     "LogisticRegression_balanced": {
-      "Accuracy": 0.7991,
-      "Precision": 0.6512,
-      "Recall": 0.5241,
-      "F1-Score": 0.5807,
-      "ROC-AUC": 0.8421,
-      "PR-AUC": 0.639
+      "Accuracy": 0.797,
+      "Precision": 0.6438,
+      "Recall": 0.5267,
+      "F1-Score": 0.5794,
+      "ROC-AUC": 0.8409,
+      "PR-AUC": 0.634,
+      "Brier": 0.1381
     },
     "LogisticRegression_SMOTE": {
-      "Accuracy": 0.7417,
-      "Precision": 0.5086,
-      "Recall": 0.7888,
-      "F1-Score": 0.6184,
-      "ROC-AUC": 0.8412,
-      "PR-AUC": 0.6381
+      "Accuracy": 0.7402,
+      "Precision": 0.5068,
+      "Recall": 0.7914,
+      "F1-Score": 0.618,
+      "ROC-AUC": 0.8397,
+      "PR-AUC": 0.6359,
+      "Brier": 0.1676
+    }
+  },
+  "stat_tests": {
+    "chi_square": [
+      {
+        "feature": "Contract",
+        "chi2": 1184.6,
+        "p_value": 5.86e-258,
+        "cramers_v": 0.4101
+      },
+      {
+        "feature": "InternetService",
+        "chi2": 732.31,
+        "p_value": 9.57e-160,
+        "cramers_v": 0.3225
+      },
+      {
+        "feature": "PaymentMethod",
+        "chi2": 648.14,
+        "p_value": 3.68e-140,
+        "cramers_v": 0.3034
+      },
+      {
+        "feature": "TechSupport",
+        "chi2": 828.2,
+        "p_value": 1.44e-180,
+        "cramers_v": 0.3429
+      },
+      {
+        "feature": "OnlineSecurity",
+        "chi2": 850.0,
+        "p_value": 2.66e-185,
+        "cramers_v": 0.3474
+      },
+      {
+        "feature": "HasFiberNoSupport",
+        "chi2": 871.13,
+        "p_value": 1.85e-191,
+        "cramers_v": 0.3517
+      }
+    ],
+    "mann_whitney": [
+      {
+        "feature": "tenure",
+        "median_churn": 10.0,
+        "median_stay": 38.0,
+        "u_stat": 2515538.0,
+        "p_value": 2.42e-208
+      },
+      {
+        "feature": "MonthlyCharges",
+        "median_churn": 79.65,
+        "median_stay": 64.43,
+        "u_stat": 6003125.5,
+        "p_value": 3.31e-54
+      },
+      {
+        "feature": "TotalCharges",
+        "median_churn": 703.55,
+        "median_stay": 1683.6,
+        "u_stat": 3360665.0,
+        "p_value": 2e-84
+      },
+      {
+        "feature": "ChargeRatio",
+        "median_churn": 1.0,
+        "median_stay": 1.0,
+        "u_stat": 4890411.0,
+        "p_value": 0.463
+      },
+      {
+        "feature": "ServiceCount",
+        "median_churn": 3.0,
+        "median_stay": 3.0,
+        "u_stat": 4561192.5,
+        "p_value": 0.000228
+      }
+    ]
+  },
+  "cohort_analysis": {
+    "TP (Верно: отток)": {
+      "count": 316,
+      "median_tenure": 5.5,
+      "median_monthly_charges": 77.4,
+      "pct_month_to_month": 96.5,
+      "median_service_count": 2.0
+    },
+    "TN (Верно: остался)": {
+      "count": 681,
+      "median_tenure": 50.0,
+      "median_monthly_charges": 54.65,
+      "pct_month_to_month": 18.2,
+      "median_service_count": 3.0
+    },
+    "FP (Ложная тревога)": {
+      "count": 354,
+      "median_tenure": 16.5,
+      "median_monthly_charges": 78.18,
+      "pct_month_to_month": 90.4,
+      "median_service_count": 3.0
+    },
+    "FN (Пропущенный отток)": {
+      "count": 58,
+      "median_tenure": 36.5,
+      "median_monthly_charges": 64.83,
+      "pct_month_to_month": 41.4,
+      "median_service_count": 4.0
     }
   },
   "roi_summary": {
@@ -80,12 +246,12 @@
     "ltv_value": 500.0,
     "save_rate": 0.5,
     "expected_benefit": 250.0,
-    "test_roi_default_050": 34200.0,
-    "test_roi_optimal": 46750.0,
-    "tp_default": 196,
-    "fp_default": 100,
-    "tp_optimal": 321,
-    "fp_optimal": 349
+    "test_roi_default_050": 34500.0,
+    "test_roi_optimal": 45500.0,
+    "tp_default": 195,
+    "fp_default": 90,
+    "tp_optimal": 316,
+    "fp_optimal": 354
   },
   "deductor_ref_summary": {
     "expert_formula": "Индекс = 0.5*(Contract='Month-to-month') + 0.3*(tenure<12) - 0.2*(OnlineServicesCount)",
@@ -107,7 +273,10 @@
     "num__MonthlyCharges",
     "num__TotalCharges",
     "num__AvgMonthlySpend",
+    "num__ChargeRatio",
     "num__ServiceCount",
+    "num__HasFiberNoSupport",
+    "num__ContractRiskScore",
     "num__IsAutoPay",
     "cat__gender_Female",
     "cat__gender_Male",
@@ -162,7 +331,10 @@
     "Ежемесячный платёж ($)",
     "Общие начисления ($)",
     "Средний чек за месяц ($)",
+    "Рост чека (ChargeRatio)",
     "Количество услуг",
+    "Оптоволокно без техподдержки",
+    "Индекс риска контракта",
     "Автоплатёж",
     "Пол: Female",
     "Пол: Male",
@@ -211,14 +383,17 @@
     "Группа стажа: 49-60",
     "Группа стажа: 61+"
   ],
-  "shap_base_value": -1.5765277257891115,
+  "shap_base_value": -1.130893252340992,
   "shap_feature_means": [
     6.999489143536663e-16,
     -8.315834511746824e-17,
     -2.4108037776471716e-16,
     -2.1696051652685434e-17,
     -2.1022114353392208e-16,
+    4.331328022943014e-16,
     -1.3124042144131244e-16,
+    4.457444944448179e-16,
+    6.746467069766926e-16,
     -6.572268071937916e-16,
     0.4971600993965211,
     0.5028399006034788,

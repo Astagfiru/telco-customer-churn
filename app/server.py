@@ -13,6 +13,7 @@ import shap
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from sklearn.ensemble import VotingClassifier
 
 APP_DIR = Path(__file__).resolve().parent
 ROOT_DIR = APP_DIR.parent
@@ -32,9 +33,16 @@ FEAT_MEANS = np.array(CONFIG["shap_feature_means"], dtype=float)
 BEST_THRESHOLD = float(CONFIG["best_threshold"])
 MODEL_NAME = str(CONFIG["best_model_name"])
 
-EXPLAINER = None
-if not hasattr(CLF, "coef_"):
-    EXPLAINER = shap.TreeExplainer(CLF)
+
+def _build_explainers(clf: Any) -> Any:
+    if isinstance(clf, VotingClassifier):
+        return [_build_explainers(est) for est in clf.estimators_]
+    if hasattr(clf, "coef_"):
+        return None
+    return shap.TreeExplainer(clf)
+
+
+EXPLAINERS = _build_explainers(CLF)
 
 PRESETS: Dict[str, Dict[str, Any]] = {
     "new_monthly": {
@@ -72,7 +80,7 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-app = FastAPI(title="Telco Churn Telemetry Engine", version="1.0.0")
+app = FastAPI(title="Telco Churn Telemetry Engine", version="1.1.0")
 
 
 class CustomerInput(BaseModel):
@@ -97,10 +105,17 @@ class CustomerInput(BaseModel):
     TotalCharges: Optional[float] = None
 
 
-def _compute_shap(X_tr: np.ndarray) -> np.ndarray:
-    if hasattr(CLF, "coef_"):
-        return (CLF.coef_[0] * (X_tr[0] - FEAT_MEANS)).astype(float)
-    sv = EXPLAINER.shap_values(X_tr)
+def _shap_single(clf: Any, exp: Any, X_tr: np.ndarray) -> np.ndarray:
+    if isinstance(clf, VotingClassifier):
+        weights = clf.weights if clf.weights is not None else [1.0] * len(clf.estimators_)
+        w_sum = float(sum(weights))
+        out = np.zeros(X_tr.shape[1], dtype=float)
+        for est, sub_exp, w in zip(clf.estimators_, exp, weights):
+            out += _shap_single(est, sub_exp, X_tr) * (float(w) / w_sum)
+        return out
+    if hasattr(clf, "coef_"):
+        return (clf.coef_[0] * (X_tr[0] - FEAT_MEANS)).astype(float)
+    sv = exp.shap_values(X_tr)
     if isinstance(sv, list):
         return np.asarray(sv[1][0], dtype=float)
     if getattr(sv, "ndim", 2) == 3:
@@ -146,7 +161,7 @@ def predict(customer: CustomerInput) -> Dict[str, Any]:
     prob = float(CLF.predict_proba(X_tr)[0, 1])
     t4 = time.perf_counter()
 
-    sv = _compute_shap(X_tr)
+    sv = _shap_single(CLF, EXPLAINERS, X_tr)
     top_idx = np.argsort(np.abs(sv))[::-1][:8]
     top_drivers = [
         {

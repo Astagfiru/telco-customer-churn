@@ -1,6 +1,6 @@
 # Прогнозирование оттока клиентов телекоммуникационной компании (Telco Customer Churn)
 
-Комплексный проект по машинному обучению и прикладной аналитике: от разведочного анализа и защиты от утечек данных до бизнес-оптимизации порога классификации, SHAP-интерпретации, отчёта по ГОСТ, презентации и веб-панели телеметрии на FastAPI + HTML5 Canvas.
+Кроссплатформенный (macOS / Linux / Windows) проект машинного обучения уровня production: от статистического анализа (Хи-квадрат, Манна–Уитни) и leak-free генерации признаков до ансамблирования на строгой 5-фолдовой OOF-валидации, калибровки вероятностей (Brier Score), бизнес-оптимизации порога под ROI, SHAP-интерпретации, отчёта по ГОСТ, 10-слайдовой презентации и веб-панели телеметрии на FastAPI + HTML5 Canvas.
 
 **Автор:** Кузьмин Виктор Васильевич, группа М-МИИ-26  
 **Вуз:** Северо-Восточный федеральный университет им. М.К. Аммосова (СВФУ), ИМИ  
@@ -13,87 +13,84 @@
 ```text
 telco/
 ├── app/
-│   ├── index.html                  # 60-FPS Telemetry HUD (HTML5 Canvas + Vanilla JS, <200 строк)
-│   └── server.py                   # FastAPI REST API (/predict, /meta, /health)
+│   ├── index.html                  # Инженерная панель телеметрии (Retina 3D Canvas, 5 пресетов, авто-симуляция)
+│   └── server.py                   # FastAPI REST API (/predict, /meta, /health) с поддержкой SHAP ансамбля
 ├── assets/
 │   ├── deductor_ref/               # Извлечённые материалы из отчёта Deductor Studio (стр. 170–189)
-│   └── plots/                      # Высокоразрешающие графики EDA, ROC/PR, ROI, SHAP и ошибок
+│   └── plots/                      # 12 графиков 300 DPI (EDA, ROC/PR, калибровка, ROI, SHAP, ошибки)
 ├── data/
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv  # 7 043 строки × 21 столбец
 ├── docs/
 │   ├── Telco_Churn_Report.docx     # Итоговый отчёт в шаблоне ГОСТ
-│   └── Telco_Churn_Presentation.pptx # Презентация на 9 слайдов (5-минутный питч + заметки)
+│   └── Telco_Churn_Presentation.pptx # Презентация на 10 слайдов (5–7 мин + заметки докладчика)
 ├── models/
-│   ├── churn_pipeline.joblib       # Сериализованный leak-free ML-пайплайн
-│   └── config.json                 # Метрики, порог ROI, параметры SHAP
+│   ├── churn_pipeline.joblib       # Сериализованный leak-free ML-пайплайн (Soft-Voting Ensemble)
+│   └── config.json                 # OOF/Test метрики, Brier Score, стат. тесты, когорты, ROI, SHAP
 ├── src/
 │   ├── __init__.py
-│   ├── features.py                 # DomainFeatureEngineer + ColumnTransformer + рекомендации
-│   └── train.py                    # Обучение, 5-Fold CV, SMOTE vs class_weight, графики, SHAP
-├── telco_churn_prediction.ipynb    # Выполненный Jupyter Notebook с полным анализом
-├── start_app.bat                   # Запуск веб-панели в один клик (Windows 11)
+│   ├── features.py                 # DomainFeatureEngineer (7 признаков) + ColumnTransformer + рекомендации
+│   └── train.py                    # Обучение, OOF CV, Soft-Voting Ensemble, калибровка, SHAP, 12 графиков
+├── telco_churn_prediction.ipynb    # Выполненный Jupyter Notebook с полным анализом и стат. тестами
+├── start_app.bat                   # Запуск веб-панели в один клик (Windows)
+├── start_app.sh                    # Запуск веб-панели в один клик (macOS / Linux)
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Преемственность с исследованием в Deductor Studio
+## Статистические выводы (EDA) и преемственность с Deductor Studio
 
-Проект развивает предыдущую работу по этому же набору данных в low-code платформе **Deductor Studio** (белоящиковая аналитика):
-- Экспертная формула в Deductor показала `Accuracy = 42,6%`, `Precision = 24,5%`, `Recall = 55,5%`.
-- Дерево решений в Deductor выделило ключевые предикторы (`Contract`, `TotalCharges`, `MonthlyCharges`, `tenure`, `InternetService`).
-- Переход на **Python + LightGBM + SHAP** удвоил точность прогнозирования при сохранении полной объяснимости каждого решения на уровне отдельного клиента.
+- **Критерий Хи-квадрат:** тип контракта (`χ² = 1184.6`, V Крамера = `0.41`, `p < 1e-250`) и оптоволокно без техподдержки (`HasFiberNoSupport`, `χ² = 696.9`, `p < 1e-153`) — сильнейшие категориальные драйверы оттока.
+- **Критерий Манна–Уитни:** ушедшие абоненты имеют медианный стаж **10 мес.** против **38 мес.** у лояльных и более высокий медианный чек (**\$79.65** против **\$64.43**).
+- **Эволюция от Deductor Studio:** экспертная формула в Deductor давала `Accuracy = 42,6%` (`Precision = 24,5%`, `Recall = 55,5%`). Переход на Python + ансамбль + SHAP удвоил точность при сохранении локальной объяснимости каждого прогноза.
 
 ---
 
-## Результаты сравнения моделей (тестовая выборка, 20%)
+## Результаты OOF кросс-валидации и тестовой выборки (20%)
 
-| Модель | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC |
-|---|---:|---:|---:|---:|---:|---:|
-| Baseline (Dummy) | 0.7346 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 0.2654 |
-| Baseline (LogReg) | 0.7999 | 0.6554 | 0.5187 | 0.5791 | 0.8423 | 0.6378 |
-| LogisticRegression (Tuned) | 0.7991 | 0.6512 | 0.5241 | 0.5807 | 0.8421 | 0.6390 |
-| RandomForest (Tuned) | 0.7580 | 0.5293 | 0.7968 | 0.6361 | 0.8429 | 0.6503 |
-| **LightGBM (Tuned, thr=0.50)** | **0.8027** | **0.6622** | 0.5241 | 0.5851 | **0.8465** | **0.6605** |
-| **LightGBM (Tuned, ROI thr=0.20)** | 0.7147 | 0.4791 | **0.8583** | 0.6149 | **0.8465** | **0.6605** |
+| Модель | OOF ROC-AUC | OOF PR-AUC | OOF Brier | Test Accuracy | Test ROC-AUC | Test PR-AUC | Test Brier |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline (Dummy) | — | — | — | 0.7346 | 0.5000 | 0.2654 | 0.2654 |
+| Baseline (LogReg) | 0.8455 | 0.6604 | 0.1350 | 0.7977 | 0.8417 | 0.6367 | 0.1378 |
+| LogisticRegression (Tuned) | 0.8456 | 0.6606 | 0.1349 | 0.7970 | 0.8409 | 0.6340 | 0.1381 |
+| RandomForest (Tuned) | 0.8460 | 0.6585 | 0.1357 | 0.7984 | 0.8437 | 0.6561 | 0.1370 |
+| LightGBM (Tuned) | 0.8480 | 0.6615 | 0.1339 | 0.8048 | 0.8463 | **0.6608** | **0.1349** |
+| **Soft-Voting Ensemble (thr=0.50)** | **0.8497** | **0.6661** | **0.1334** | **0.8091** | **0.8471** | 0.6558 | 0.1351 |
+| **Soft-Voting Ensemble (ROI thr=0.21)** | — | — | — | 0.7076 | **0.8471** | 0.6558 | 0.1351 |
 
 ### Бизнес-ROI оптимизация порога
-- Допущения: стоимость удержания = `$50` на клиента (`TP + FP`), ожидаемая сохранённая ценность при удержании (`LTV $500 × 50% конверсия`) = `$250` на `TP`.
-- Оптимальный порог `0.20` (найден строго на out-of-fold кросс-валидации) увеличил чистую прибыль кампании на тесте с **`$34,200`** (при `0.50`) до **`$46,750`** (**+36,7%**).
+- Допущения: стоимость удержания = `$50` на клиента (`TP + FP`), LTV = `$500`, конверсия удержания = `50%` (`$250` ожидаемой выгоды на `TP`).
+- Оптимальный порог **`0.21`** (найден строго на OOF CV) повысил `Recall` на тесте с `52.14%` до **`84.49%`** (`316` из `374` ушедших) и увеличил чистую прибыль кампании с **`$34,500`** до **`$45,500`** (**+31,9%**).
 
 ![ROC и Precision-Recall кривые](assets/plots/06_roc_pr_curves.png)
+![Калибровочные кривые и Brier Score](assets/plots/12_calibration_curve.png)
 ![Глобальная значимость признаков SHAP](assets/plots/09_shap_summary.png)
 
 ---
 
-## Интерактивная панель телеметрии (FastAPI + HTML5 Canvas HUD)
+## Быстрый старт (macOS / Linux / Windows)
 
-Веб-приложение в `app/` предоставляет:
-- **Мгновенный инференс** (`POST /predict`) с разбивкой задержки по 5 этапам конвейера (`RAW INPUT -> FEATURE ENG -> SCALER/OHE -> ML INFERENCE -> SHAP & DECISION`);
-- **3D-визуализацию пространства признаков** на HTML5 Canvas (60 FPS) с притяжением частицы клиента к полюсам `STAY` / `CHURN`;
-- **Локальные SHAP-вклады** и автоматические рекомендации по удержанию на русском языке;
-- **3 готовых профиля клиентов** (`[01] НОВЫЙ / ПОМЕСЯЧНО`, `[02] ЛОЯЛЬНЫЙ / 2 ГОДА`, `[03] ЗОНА РИСКА / ОПТОВОЛОКНО`).
-
----
-
-## Установка и запуск (Windows 11)
-
-```powershell
-# 1. Клонировать репозиторий и перейти в папку проекта
+### macOS и Linux
+```bash
 git clone https://github.com/Astagfiru/telco-customer-churn.git
 cd telco-customer-churn
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 
-# 2. Установить зависимости
+# Запуск веб-панели телеметрии в один клик:
+chmod +x start_app.sh && ./start_app.sh
+# или вручную:
+python3 -m uvicorn app.server:app --reload
+```
+
+### Windows 11
+```powershell
+git clone https://github.com/Astagfiru/telco-customer-churn.git
+cd telco-customer-churn
 py -3.13 -m pip install -r requirements.txt
 
-# 3. (Опционально) Переобучить пайплайн и пересчитать графики
-py -3.13 src/train.py
-
-# 4. Открыть Jupyter Notebook
-py -3.13 -m jupyter notebook telco_churn_prediction.ipynb
-
-# 5. Запустить веб-сервер FastAPI Telemetry HUD (в один клик через start_app.bat или вручную)
+# Запуск веб-панели телеметрии в один клик:
 .\start_app.bat
 # или вручную:
 py -3.13 -m uvicorn app.server:app --reload
