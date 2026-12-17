@@ -1,0 +1,98 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telco · Прогноз оттока</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script defer src="/static/scene.js"></script>
+  <script defer src="/static/dashboard.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path stroke="currentColor" stroke-width="2" d="M20 2 36 11v18l-16 9L4 29V11Z"/>
+      <path stroke="currentColor" stroke-width="3" d="M13 25v-8m7 12V11m7 14V15"/>
+    </svg>
+    <div><h1>TELCO <span>/</span> CHURN</h1><small>Модель оттока клиентов</small></div>
+  </div>
+  <div class="health"><span id="m-badge">Soft-Voting</span><span id="lat-badge">— мс</span><strong id="status" role="status">Подключение</strong></div>
+</header>
+<nav aria-label="Профили для демонстрации">
+  <span class="micro">Сценарии</span>
+  <div id="presets"></div>
+</nav>
+<main>
+  <section class="panel controls">
+    <div class="head"><h2>Параметры клиента</h2><span class="tag">INPUT</span></div>
+    <div class="sliders">
+      <label for="tenure">Стаж <output id="v-tenure"></output></label>
+      <input type="range" id="tenure" min="0" max="72" value="12">
+      <label for="MonthlyCharges">Платёж в месяц <output id="v-mc"></output></label>
+      <input type="range" id="MonthlyCharges" min="18" max="120" step="0.5" value="70">
+      <label for="TotalCharges">Общие начисления <output id="v-tc"></output></label>
+      <input type="range" id="TotalCharges" min="0" max="9000" step="10" value="840">
+    </div>
+    <div class="fields">
+      <label for="Contract">Договор</label>
+      <select id="Contract"><option value="Month-to-month">Помесячный</option><option value="One year">На один год</option><option value="Two year">На два года</option></select>
+      <label for="InternetService">Интернет</label>
+      <select id="InternetService"><option value="Fiber optic">Оптоволокно</option><option>DSL</option><option value="No">Без интернета</option></select>
+      <label for="PaymentMethod">Способ оплаты</label>
+      <select id="PaymentMethod"><option value="Electronic check">Электронный чек</option><option value="Mailed check">Бумажный чек</option><option value="Bank transfer (automatic)">Автоплатёж со счёта</option><option value="Credit card (automatic)">Автоплатёж с карты</option></select>
+    </div>
+    <div class="head subhead"><span class="micro">Профиль и услуги</span><span id="services"></span></div>
+    <div id="toggles"></div>
+    <small class="fixed">Пол во всех сценариях — мужской</small>
+  </section>
+
+  <section class="panel space">
+    <div class="head"><h2>Пространство признаков</h2><button id="reset-cam" title="Вернуть исходный ракурс">↺ Камера</button></div>
+    <div class="scene">
+      <canvas id="hud" tabindex="0" aria-label="Стаж, платёж и риск оттока. Вращение мышью, касанием или стрелками."></canvas>
+      <div class="key"><span>Риск оттока ↑</span><b id="plane"></b></div>
+      <span class="hint">Перетащите для поворота</span>
+    </div>
+    <div class="legend"><span class="focus">Клиент</span><span class="low">Ниже порога</span><span class="high">От порога</span><small id="sample"></small></div>
+  </section>
+
+  <section class="panel voting">
+    <div class="head"><h2>Поток Soft-Voting</h2><span class="tag" id="weight-label"></span></div>
+    <div id="route">
+      <div class="node source"><span>Вектор</span><b id="inputs"></b></div>
+      <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 50 C50 50 50 16.7 100 16.7 M0 50H100 M0 50 C50 50 50 83.3 100 83.3"/>
+      </svg>
+      <div id="models"></div>
+      <svg class="wires out" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 16.7 C50 16.7 50 50 100 50 M0 50H100 M0 83.3 C50 83.3 50 50 100 50"/>
+      </svg>
+      <div class="node sum"><span>Взвешено</span><b id="score">—</b></div>
+    </div>
+  </section>
+
+  <section class="panel risk">
+    <div class="head"><h2>Риск оттока</h2><span id="risk-tier"></span></div>
+    <div class="scoreline"><strong id="p-churn" aria-live="polite">—</strong><span>Останется <b id="p-stay">—</b></span></div>
+    <div class="meter"><i id="bar-churn"></i><i id="thr-mark"></i></div>
+    <div class="axis"><span>0</span><b id="cutoff"></b><span>100%</span></div>
+  </section>
+  <section class="panel drivers">
+    <div class="head"><h2>Вклады SHAP</h2><span class="tag">TOP 08</span></div>
+    <div class="legend"><span class="low">Снижают риск</span><span class="high">Повышают риск</span></div>
+    <div id="shap-list"></div>
+    <small>Вклады в условных единицах. Ноль в центре. Знак ≠ означает, что у клиента другая категория.</small>
+  </section>
+
+  <section class="panel action">
+    <div class="decision"><b id="decision">Расчёт…</b><span id="money"></span></div>
+    <p id="advice">Получаем оценку риска</p>
+  </section>
+</main>
+<footer class="panel">
+  <div class="head"><h2>Телеметрия</h2><span id="tlog">Ожидание данных</span></div>
+  <div id="pipe"></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+*.tmp
+*.bak
+~$*.docx
+~$*.pptx
+
+/docs/*
+!/docs/КузьминВВ-Telco_Churn.pptx
+!/docs/КузьминВВ-Отчет_Telco_Churn_ГОСТ.docx
