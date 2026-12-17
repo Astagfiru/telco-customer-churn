@@ -248,7 +248,7 @@ function toggleDemo(){
 g("hud").addEventListener("mousedown",e=>{if(e.button===0){cam.dragging=true;cam.lx=e.clientX;cam.ly=e.clientY;}});
 window.addEventListener("mouseup",()=>{cam.dragging=false;});
 g("hud").addEventListener("mouseleave",()=>{cam.dragging=false;});
-g("hud").addEventListener("mousemove",e=>{if(!cam.dragging)return;cam.yaw+=(e.clientX-cam.lx)*0.008;cam.pitch=Math.max(-1.15,Math.min(1.15,cam.pitch+(e.clientY-cam.ly)*0.008));cam.lx=e.clientX;cam.ly=e.clientY;drawIso();});
+g("hud").addEventListener("mousemove",e=>{if(!cam.dragging)return;cam.yaw-=(e.clientX-cam.lx)*0.008;cam.pitch=Math.max(-1.15,Math.min(1.15,cam.pitch+(e.clientY-cam.ly)*0.008));cam.lx=e.clientX;cam.ly=e.clientY;drawIso();});
 g("reset-cam").onclick=()=>{cam.yaw=-0.68;cam.pitch=0.46;drawIso();};
 window.addEventListener("resize",()=>{drawIso();drawRoute();});
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{
