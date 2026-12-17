@@ -31,6 +31,7 @@ telco/
 │   ├── features.py                 # DomainFeatureEngineer + ColumnTransformer + рекомендации
 │   └── train.py                    # Обучение, 5-Fold CV, SMOTE vs class_weight, графики, SHAP
 ├── telco_churn_prediction.ipynb    # Выполненный Jupyter Notebook с полным анализом
+├── start_app.bat                   # Запуск веб-панели в один клик (Windows 11)
 ├── requirements.txt
 └── README.md
 ```
@@ -92,7 +93,9 @@ py -3.13 src/train.py
 # 4. Открыть Jupyter Notebook
 py -3.13 -m jupyter notebook telco_churn_prediction.ipynb
 
-# 5. Запустить веб-сервер FastAPI Telemetry HUD
+# 5. Запустить веб-сервер FastAPI Telemetry HUD (в один клик через start_app.bat или вручную)
+.\start_app.bat
+# или вручную:
 py -3.13 -m uvicorn app.server:app --reload
 ```
 
